@@ -1,0 +1,7 @@
+# Домен приходит из .env.production (переменная DOMAIN сервиса caddy).
+# Caddy сам выпускает и продлевает HTTPS-сертификат Let's Encrypt;
+# Secure-cookie сессии в production без HTTPS не работала бы.
+{$DOMAIN} {
+    encode zstd gzip
+    reverse_proxy web:80
+}

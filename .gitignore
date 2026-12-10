@@ -1,0 +1,16 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+server/schedule-captured.tmp
+.venv/
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.dump
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.pyright/

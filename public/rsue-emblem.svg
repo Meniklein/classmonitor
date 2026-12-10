@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Эмблема РГЭУ (РИНХ)">
+  <defs>
+    <path id="ring" d="M120 27a93 93 0 1 1 0 186 93 93 0 1 1 0-186"/>
+    <clipPath id="globe"><circle cx="120" cy="120" r="76"/></clipPath>
+  </defs>
+  <circle cx="120" cy="120" r="117" fill="#f4c20d"/>
+  <circle cx="120" cy="120" r="109" fill="#173f8a"/>
+  <circle cx="120" cy="120" r="80" fill="#dcecf7" stroke="#f4c20d" stroke-width="4"/>
+  <text fill="#ffffff" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4">
+    <textPath href="#ring" textLength="578" lengthAdjust="spacingAndGlyphs">РОСТОВСКИЙ ГОСУДАРСТВЕННЫЙ ЭКОНОМИЧЕСКИЙ УНИВЕРСИТЕТ (РИНХ) •</textPath>
+  </text>
+  <g clip-path="url(#globe)" fill="none" stroke="#7aa7d9" stroke-width="2">
+    <circle cx="120" cy="120" r="76" fill="#cfe3f5" stroke="none"/>
+    <ellipse cx="120" cy="120" rx="34" ry="76"/>
+    <ellipse cx="120" cy="120" rx="62" ry="76"/>
+    <path d="M44 92h152M44 120h152M44 148h152"/>
+    <path d="M52 66c42 18 94 18 136 0M52 174c42-18 94-18 136 0"/>
+  </g>
+  <text x="120" y="137" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="55" font-weight="900" letter-spacing="-3" fill="#0b1f46">РГЭУ</text>
+  <path d="M58 146c38 13 86 13 124-2-34 22-86 24-124 2Z" fill="#f4c20d"/>
+  <path d="M66 154c34 9 74 9 108-1" fill="none" stroke="#0b1f46" stroke-width="4" stroke-linecap="round"/>
+</svg>

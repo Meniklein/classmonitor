@@ -1,0 +1,91 @@
+name: radar
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: radar
+      POSTGRES_DB: radar
+    ports:
+      - "${RADAR_DB_HOST_PORT:-5433}:5432"
+    volumes:
+      - radar_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${RADAR_REDIS_HOST_PORT:-6380}:6379"
+    volumes:
+      - radar_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      RADAR_ENVIRONMENT: development
+      RADAR_LOG_LEVEL: INFO
+      RADAR_DATABASE_URL: postgresql+psycopg://radar:radar@db:5432/radar
+      RADAR_REDIS_URL: redis://redis:6379/0
+      RADAR_SCHEDULE_OFFLINE: ${RADAR_SCHEDULE_OFFLINE:-false}
+      RADAR_SCHEDULE_SNAPSHOT_PATH: /app/schedule-captured.json
+    ports:
+      - "${RADAR_API_HOST_PORT:-8001}:8000"
+    volumes:
+      - ./server/schedule-captured.json:/app/schedule-captured.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Миграции применяются автоматически до старта API: на чистой базе
+  # таблицы создаются сами, вручную alembic запускать не нужно.
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      RADAR_DATABASE_URL: postgresql+psycopg://radar:radar@db:5432/radar
+      RADAR_REDIS_URL: redis://redis:6379/0
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Собранный фронтенд в nginx, /api проксируется на api (deploy/nginx.conf).
+  # Порт 8080 на машине владельца занят другим проектом, демо — 8081,
+  # поэтому обычный сайт по умолчанию на 8082 (RADAR_WEB_HOST_PORT в .env).
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_DEMO_URL: http://127.0.0.1:8081
+    ports:
+      - "${RADAR_WEB_HOST_PORT:-8082}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  radar_pgdata:
+  radar_redisdata:

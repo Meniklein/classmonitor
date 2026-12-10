@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Главный корпус РГЭУ (РИНХ)">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b214a"/>
+      <stop offset="1" stop-color="#173f8a"/>
+    </linearGradient>
+    <linearGradient id="facade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf7"/>
+      <stop offset="1" stop-color="#e9e0c8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <g fill="none" stroke="rgba(255,255,255,.14)">
+    <circle cx="400" cy="250" r="215"/>
+    <circle cx="400" cy="250" r="160"/>
+    <ellipse cx="400" cy="250" rx="105" ry="215"/>
+    <path d="M185 250h430M215 150h370M215 350h370"/>
+  </g>
+  <g fill="#f4c20d">
+    <circle cx="92" cy="84" r="3"/><circle cx="168" cy="52" r="2"/><circle cx="664" cy="70" r="3"/>
+    <circle cx="724" cy="138" r="2"/><circle cx="58" cy="196" r="2"/><circle cx="742" cy="258" r="3"/>
+  </g>
+  <circle cx="400" cy="118" r="52" fill="#f4c20d"/>
+  <circle cx="400" cy="118" r="44" fill="#173f8a"/>
+  <circle cx="400" cy="118" r="30" fill="#dcecf7"/>
+  <g fill="none" stroke="#7aa7d9" stroke-width="2">
+    <ellipse cx="400" cy="118" rx="14" ry="30"/>
+    <path d="M370 104h60M370 118h60M370 132h60"/>
+  </g>
+  <text x="400" y="129" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="900" fill="#0b1f46">РГЭУ</text>
+  <path d="M400 188 118 292h564Z" fill="#f4c20d"/>
+  <path d="M400 202 158 292h484Z" fill="url(#facade)"/>
+  <text x="400" y="272" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" letter-spacing="4" fill="#102a5c">РИНХ</text>
+  <rect x="138" y="292" width="524" height="18" fill="#102a5c"/>
+  <rect x="158" y="310" width="484" height="168" fill="url(#facade)"/>
+  <g fill="#ffffff" stroke="#d8d0bd">
+    <rect x="188" y="322" width="34" height="144"/><rect x="258" y="322" width="34" height="144"/>
+    <rect x="328" y="322" width="34" height="144"/><rect x="438" y="322" width="34" height="144"/>
+    <rect x="508" y="322" width="34" height="144"/><rect x="578" y="322" width="34" height="144"/>
+  </g>
+  <g fill="#173f8a">
+    <rect x="232" y="338" width="16" height="44"/><rect x="302" y="338" width="16" height="44"/>
+    <rect x="482" y="338" width="16" height="44"/><rect x="552" y="338" width="16" height="44"/>
+    <rect x="232" y="404" width="16" height="44"/><rect x="302" y="404" width="16" height="44"/>
+    <rect x="482" y="404" width="16" height="44"/><rect x="552" y="404" width="16" height="44"/>
+  </g>
+  <path d="M378 478v-78a22 22 0 0 1 44 0v78Z" fill="#102a5c"/>
+  <rect x="396" y="428" width="8" height="50" fill="#f4c20d"/>
+  <rect x="128" y="478" width="544" height="16" fill="#d8d0bd"/>
+  <rect x="104" y="494" width="592" height="16" fill="#b9c2d4"/>
+  <rect x="78" y="510" width="644" height="16" fill="#8fa3c4"/>
+  <g fill="#1d5c46">
+    <circle cx="92" cy="430" r="42"/><circle cx="708" cy="430" r="42"/>
+    <circle cx="58" cy="462" r="30"/><circle cx="742" cy="462" r="30"/>
+  </g>
+  <rect x="86" y="462" width="12" height="48" fill="#5b3a1e"/>
+  <rect x="702" y="462" width="12" height="48" fill="#5b3a1e"/>
+  <path d="M0 600h800v-34c-180-22-620-22-800 0Z" fill="#071426"/>
+  <path d="M330 600l34-58h72l34 58Z" fill="#f4c20d" opacity=".85"/>
+</svg>

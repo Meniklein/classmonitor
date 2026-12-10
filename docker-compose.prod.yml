@@ -1,0 +1,151 @@
+# Production-деплой ClassMonitor.
+# Запуск: docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+# Снаружи опубликованы только 80/443 (Caddy, автоматический HTTPS для DOMAIN).
+# API, PostgreSQL и Redis наружу не торчат.
+# Имя проекта задано явно: иначе Compose выводит его из имени папки и падает
+# на папках с не-ASCII именами ("project name must not be empty").
+name: classmonitor
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-api-environment: &api-environment
+  RADAR_ENVIRONMENT: production
+  RADAR_DEBUG: "false"
+  RADAR_LOG_LEVEL: ${RADAR_LOG_LEVEL:-INFO}
+  RADAR_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-radar}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD_is_required}@db:5432/${POSTGRES_DB:-radar}
+  RADAR_REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD_is_required}@redis:6379/0
+  RADAR_SESSION_TTL_SECONDS: ${RADAR_SESSION_TTL_SECONDS:-43200}
+  RADAR_INVITE_TTL_DAYS: ${RADAR_INVITE_TTL_DAYS:-7}
+  RADAR_SCHEDULE_API_BASE: ${RADAR_SCHEDULE_API_BASE:-https://rasp.br.ru.net/api/v1}
+  RADAR_SCHEDULE_TIMEOUT_SECONDS: ${RADAR_SCHEDULE_TIMEOUT_SECONDS:-3.5}
+  RADAR_SCHEDULE_OFFLINE: "false"
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN_is_required}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - edge
+    logging: *default-logging
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: classmonitor-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - edge
+      - app
+    logging: *default-logging
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: classmonitor-api:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment: *api-environment
+    expose:
+      - "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    networks:
+      - app
+      - data
+    logging: *default-logging
+
+  migrate:
+    image: classmonitor-api:${IMAGE_TAG:-latest}
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: "no"
+    environment: *api-environment
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - data
+    logging: *default-logging
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-radar}
+      POSTGRES_USER: ${POSTGRES_USER:-radar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD_is_required}
+    volumes:
+      - radar_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - data
+    logging: *default-logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD_is_required}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD_is_required}"]
+    volumes:
+      - radar_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - data
+    logging: *default-logging
+
+networks:
+  edge:
+  app:
+  data:
+    internal: true
+
+volumes:
+  radar_pgdata:
+  radar_redisdata:
+  caddy_data:
+  caddy_config:
