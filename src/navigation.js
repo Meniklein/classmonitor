@@ -25,7 +25,7 @@ export function setupNavigation() {
   let active = null;
 
   function apply() {
-    // Приветственный экран и статистика университета — только для гостя.
+    // Приветственный экран и статистика колледжа — только для гостя.
     hero.hidden = Boolean(user);
     stats.hidden = Boolean(user);
     nav.hidden = !user;

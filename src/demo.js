@@ -1,22 +1,21 @@
-// Демо-режим: ?demo-role=student|starosta|curator — автовход в демо-стенд.
-// Демо живёт в отдельном стеке docker-compose.demo.yml со своими БД и Redis,
-// поэтому демо-данные физически не попадают в обычный режим. Кнопки в hero
-// ведут на VITE_DEMO_URL; локально по умолчанию — http://127.0.0.1:8081,
-// внутри самого демо-стенда сборка задаёт VITE_DEMO_URL=/ (вход на месте).
+// Демо-режим внутри единственного сайта: ?demo-role=student|starosta|curator —
+// автовход в демо-аккаунты, которые seed создаёт в той же базе при запуске
+// docker compose. Кнопки показываем только локально и в локальной сети:
+// на публичном домене демо-вход не нужен, а seed в production не работает.
 const DEMO_ROLE_LABELS = { student: 'студента', starosta: 'старосту', curator: 'куратора' };
 
 export function setupDemo() {
-  const configured = import.meta.env.VITE_DEMO_URL;
-  const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const demoBase = configured || (isLocal ? 'http://127.0.0.1:8081' : '');
+  const hostname = location.hostname;
+  const isLocalOrLan = ['localhost', '127.0.0.1'].includes(hostname)
+    || /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname)
+    || hostname.endsWith('.local');
   const block = document.querySelector('.demo-try');
-  if (!demoBase) {
-    // Production без настроенного демо-адреса: не показываем битые ссылки.
+  if (!isLocalOrLan) {
     if (block) block.hidden = true;
     return;
   }
   for (const link of document.querySelectorAll('[data-demo-role]')) {
-    link.href = demoBase.replace(/\/$/, '') + '/?demo-role=' + link.dataset.demoRole;
+    link.href = '/?demo-role=' + link.dataset.demoRole;
   }
   const role = new URLSearchParams(location.search).get('demo-role');
   if (!Object.hasOwn(DEMO_ROLE_LABELS, role)) return;
@@ -31,6 +30,6 @@ export function setupDemo() {
       location.reload();
     })
     .catch(() => {
-      if (status) status.textContent = 'Демо-стенд недоступен. Запустите его: docker compose -f docker-compose.demo.yml up -d --build';
+      if (status) status.textContent = 'Демо недоступно. Перезапустите сайт: docker compose up -d --build';
     });
 }

@@ -128,7 +128,7 @@ export function setupAppearance() {
     '</div>' +
     '<div class="appearance-actions">' +
     '<button type="button" data-reset-theme>Сбросить цвета этой темы</button>' +
-    '<button type="button" class="secondary" data-reset-all>Сбросить всё к теме РГЭУ</button>' +
+    '<button type="button" class="secondary" data-reset-all>Сбросить всё к теме колледжа</button>' +
     '</div>';
 
   const colors = mount.querySelector('.appearance-colors');

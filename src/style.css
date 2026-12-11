@@ -338,7 +338,7 @@ td:first-child { font-weight: 700; color: var(--link); font-variant-numeric: tab
   box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
 }
-/* Фирменная редакционная тема РГЭУ (РИНХ) */
+/* Фирменная редакционная тема колледжа ФЭК РИНХ */
 body {
   position: relative;
   background-color: var(--bg);
@@ -466,7 +466,7 @@ td:first-child { font-family: Georgia, "Times New Roman", serif; font-size: 19px
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
-/* Hero-блок и статистика университета */
+/* Hero-блок и статистика колледжа */
 .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr); gap: clamp(22px, 4vw, 44px); align-items: center; overflow: hidden; background: radial-gradient(620px 320px at 100% 0%, var(--glow-2), transparent 66%), var(--surface); border-top: 7px solid var(--gold); }
 .hero-title { font-family: Georgia, "Times New Roman", serif; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.04; letter-spacing: -.03em; font-weight: 700; }
 .hero .lede { font-size: 16.5px; }
@@ -624,3 +624,57 @@ button.danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
 .demo-try .hero-actions { margin-top: 12px; }
 #demo-status:empty { display: none; }
 #appearance-settings > button { margin: 12px 0; }
+
+/* Мобильная адаптация: телефоны — весь функционал как на ПК, только CSS */
+html, body { overflow-x: clip; }
+@media (max-width: 768px) {
+  .shell { width: calc(100% - 32px); }
+  main { gap: 16px; padding-block: 18px 48px; }
+  .panel, .card { padding: 18px 16px; }
+  body::before, body::after { display: none; }
+  .header-inner { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px; padding-block: 10px; }
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .brand-logo { width: 44px; height: 44px; }
+  .brand-text strong { font-size: 19px; }
+  .header-actions { flex: 1 1 100%; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .header-actions button { flex: 0 0 auto; min-height: 44px; }
+  .theme-picker button { min-height: 36px; }
+  .hero-title { font-size: clamp(28px, 8vw, 36px); }
+  #schedule-section h1 { font-size: clamp(28px, 8.5vw, 38px); }
+  .hero-art img { box-shadow: 6px 6px 0 var(--offset-shadow); }
+  .hero-actions .hero-button, .demo-try .hero-button { flex: 1 1 100%; justify-content: center; min-height: 48px; }
+  button, input, select, textarea { min-height: 44px; }
+  input, select, textarea, .filters select, .filters input, .auth-form input { font-size: 16px; }
+  .filters { flex-direction: column; align-items: stretch; }
+  .filters label, .filters .filter-field { flex: none; width: 100%; min-width: 0; }
+  .filters button { width: 100%; min-height: 48px; }
+  .cabinet-nav { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .cabinet-tab { flex: 0 0 auto; height: 44px; }
+  .scroll, .journal-wrap { -webkit-overflow-scrolling: touch; }
+  #schedule-results table { min-width: 560px; }
+  #schedule-results td { white-space: normal; }
+  #schedule-results td:nth-child(2) { white-space: nowrap; }
+  .journal-table { min-width: 640px; }
+  .journal-table th:first-child, .journal-table td:first-child { position: sticky; left: 0; z-index: 2; }
+  .journal-table thead th:first-child { background: var(--navy-2); }
+  .journal-table tbody td:first-child { background: var(--surface); }
+  .attendance-entry { flex-direction: column; align-items: stretch; }
+  .attendance-entry select, .attendance-entry input { width: 100%; }
+  .attendance-entry span { min-width: 0; }
+  .management-list li, .invite-list li { flex-direction: column; align-items: stretch; }
+  .management-list li button, .invite-list li button { width: 100%; min-height: 44px; }
+  .appearance-colors, .appearance-sliders { grid-template-columns: 1fr; }
+  .viz-grid { grid-template-columns: 1fr; }
+  .journal-date-nav strong { flex: 1 1 100%; order: -1; text-align: center; }
+  .journal-mark-menu { min-width: min(280px, calc(100vw - 32px)); max-width: calc(100vw - 32px); }
+  .footer-inner { gap: 28px; padding-block: 32px 36px; }
+  .footer-note { max-width: none; }
+}
+@media (max-width: 390px) {
+  .shell { width: calc(100% - 24px); }
+  .panel, .card { padding: 16px 14px; }
+  .hero-title { font-size: 28px; }
+  #schedule-section h1 { font-size: 28px; }
+  .brand-text strong { font-size: 18px; }
+  .stats-grid { grid-template-columns: 1fr; }
+}

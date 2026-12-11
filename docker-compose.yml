@@ -51,6 +51,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      seed:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
       interval: 5s
@@ -71,15 +73,29 @@ services:
       db:
         condition: service_healthy
 
+  # Демо-данные того же единственного сайта: создаются автоматически
+  # после миграций, отдельный демо-сайт запускать не нужно.
+  seed:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      RADAR_ENVIRONMENT: development
+      RADAR_DATABASE_URL: postgresql+psycopg://radar:radar@db:5432/radar
+      RADAR_REDIS_URL: redis://redis:6379/0
+      RADAR_DEMO_PASSWORD: demo-password
+    command: ["python", "scripts/seed_demo.py"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   # Собранный фронтенд в nginx, /api проксируется на api (deploy/nginx.conf).
-  # Порт 8080 на машине владельца занят другим проектом, демо — 8081,
-  # поэтому обычный сайт по умолчанию на 8082 (RADAR_WEB_HOST_PORT в .env).
+  # Порт 8080 на машине владельца занят другим проектом, поэтому сайт
+  # по умолчанию на 8082 (RADAR_WEB_HOST_PORT в .env).
   web:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        VITE_DEMO_URL: http://127.0.0.1:8081
     ports:
       - "${RADAR_WEB_HOST_PORT:-8082}:80"
     depends_on:
