@@ -48,10 +48,11 @@ docker compose --env-file .env.production -f docker-compose.prod.yml ps
 curl https://<ваш-домен>/api/ready
 ```
 
-Первый владелец создаётся один раз из образа API, пароль скрипт спросит интерактивно и в файл его писать не нужно:
+Единственный владелец создаётся из образа API. Если владелец уже существует, скрипт обновит именно его логин, email и пароль и не создаст второго; при нескольких владельцах или конфликте логина/email с другим пользователем скрипт завершится с ошибкой. Пароль скрипт спросит интерактивно, в файл его писать не нужно:
 
 ```sh
 docker compose --env-file .env.production -f docker-compose.prod.yml run --rm \
+  -e RADAR_OWNER_USERNAME=owner_login \
   -e RADAR_OWNER_EMAIL=owner@example.ru -e RADAR_OWNER_NAME='Владелец' \
   api python scripts/create_owner.py
 ```
@@ -75,11 +76,12 @@ uv run alembic current
 
 ```powershell
 cd backend
+$env:RADAR_OWNER_USERNAME = 'owner_login'
 $env:RADAR_OWNER_EMAIL = 'owner@example.test'
 uv run python scripts/create_owner.py --name 'Владелец'
 ```
 
-Скрипт запросит пароль скрытым вводом, сохранит только Argon2id-хэш и откажется создавать дубликат по тому же email.
+Скрипт запросит пароль скрытым вводом и сохранит только Argon2id-хэш. Если единственный владелец уже существует, скрипт обновит его логин, email и пароль вместо создания второго; при нескольких владельцах или конфликте логина/email с другим пользователем он завершится с ошибкой.
 
 ### Вход и роли
 
